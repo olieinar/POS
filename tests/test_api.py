@@ -27,8 +27,10 @@ def test_long_sents(pretrained_tagger: pos.Tagger):
         assert len(tags[i]) == len(test_sents[i])
 
 
-def test_load_trained_tagger(tmp_path, tiny_electra_dir, test_tsv_lemma_file):
+def test_load_trained_tagger(tmp_path, monkeypatch, tiny_electra_dir, test_tsv_lemma_file):
     """Train a tiny model with the CLI, then load it with pos.Tagger and tag with it."""
+    # train-and-tag logs to Weights & Biases when wandb is installed; keep the test offline.
+    monkeypatch.setenv("WANDB_MODE", "disabled")
     import torch
     from click.testing import CliRunner
 
