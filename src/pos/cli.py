@@ -299,6 +299,7 @@ def train_and_tag(**kwargs):
 
     # Write all configuration to disk
     output_dir = pathlib.Path(kwargs["output_dir"])
+    output_dir.mkdir(parents=True, exist_ok=True)
     write_hyperparameters(output_dir / "hyperparamters.json", (kwargs))
 
     # Write other stuff for the model
