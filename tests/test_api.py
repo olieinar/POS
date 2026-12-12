@@ -25,3 +25,43 @@ def test_long_sents(pretrained_tagger: pos.Tagger):
     assert len(tags) == len(test_sents)
     for i in range(len(test_sents)):
         assert len(tags[i]) == len(test_sents[i])
+
+
+def test_load_trained_tagger(tmp_path, monkeypatch, tiny_electra_dir, test_tsv_lemma_file):
+    """Train a tiny model with the CLI, then load it with pos.Tagger and tag with it."""
+    # train-and-tag logs to Weights & Biases when wandb is installed; keep the test offline.
+    monkeypatch.setenv("WANDB_MODE", "disabled")
+    import torch
+    from click.testing import CliRunner
+
+    from pos.cli import cli
+
+    model_dir = tmp_path / "model"
+    result = CliRunner().invoke(
+        cli,
+        [
+            "train-and-tag",
+            test_tsv_lemma_file,
+            test_tsv_lemma_file,
+            str(model_dir),
+            "--tagger",
+            "--bert_encoder",
+            tiny_electra_dir,
+            "--epochs",
+            "1",
+            "--batch_size",
+            "2",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert (model_dir / "model.pt").exists()
+
+    sent = ("Þetta", "er", "setning", ".")
+    tagger = pos.Tagger(model_dir=str(model_dir), device="cpu")
+    tags = tagger.tag_sent(sent)
+    assert len(tags) == len(sent)
+
+    # Packaged models wrap the state_dict in {"model": ...}; both formats should load.
+    state_dict = torch.load(model_dir / "model.pt", weights_only=True)
+    torch.save({"model": state_dict}, model_dir / "model.pt")
+    assert pos.Tagger(model_dir=str(model_dir), device="cpu").tag_sent(sent) == tags

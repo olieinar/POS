@@ -200,3 +200,37 @@ def lemma_evaluator(ds):
         train_vocab=ds.get_vocab(),
         train_lemmas=Vocab.from_symbols(ds.get_field(Fields.GoldLemmas)),
     ).lemma_accuracy
+
+
+@fixture(scope="session")
+def tiny_electra_dir(tmp_path_factory):
+    """Build a tiny, randomly initialized ELECTRA model on disk, so tests need no downloads."""
+    import json
+
+    from transformers import BertTokenizerFast, ElectraConfig, ElectraModel
+
+    out = tmp_path_factory.mktemp("tiny_electra")
+    with open("./data/extra/characters_training.txt", encoding="utf-8") as f:
+        chars = sorted(set(f.read().split()))
+    vocab = list(dict.fromkeys(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]"] + chars + ["##" + c for c in chars]))
+    (out / "vocab.txt").write_text("\n".join(vocab) + "\n", encoding="utf-8")
+    BertTokenizerFast(vocab_file=str(out / "vocab.txt"), do_lower_case=False, strip_accents=False).save_pretrained(out)
+    special_tokens = {
+        "unk_token": "[UNK]",
+        "sep_token": "[SEP]",
+        "pad_token": "[PAD]",
+        "cls_token": "[CLS]",
+        "mask_token": "[MASK]",
+    }
+    (out / "special_tokens_map.json").write_text(json.dumps(special_tokens), encoding="utf-8")
+    config = ElectraConfig(
+        vocab_size=len(vocab),
+        embedding_size=16,
+        hidden_size=16,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        intermediate_size=32,
+        max_position_embeddings=128,
+    )
+    ElectraModel(config).save_pretrained(out)
+    return str(out)

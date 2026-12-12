@@ -41,12 +41,15 @@ class Tagger:
             dicts = pickle.load(f)
         # Þetta mun klikka þegar það á að búa til transformer
         self.model: EncodersDecoders = build_model(kwargs=kwargs, dicts=dicts)
-        checkpoint = torch.load(model_path / "model.pt", map_location=core.device , strict=False)
-        for key in list(checkpoint['model'].keys()):
-            if key.startswith('encoders.bert.model.embeddings.position_ids'):
-                del checkpoint['model'][key]
+        checkpoint = torch.load(model_path / "model.pt", map_location=core.device, weights_only=True)
+        # `pos train-and-tag` saves the bare state_dict, older packaged models wrap it in {"model": state_dict}.
+        state_dict = checkpoint["model"] if "model" in checkpoint else checkpoint
+        # Newer transformers versions no longer store position_ids in the state_dict.
+        for key in list(state_dict.keys()):
+            if key.startswith("encoders.bert.model.embeddings.position_ids"):
+                del state_dict[key]
         try:
-            self.model.load_state_dict(checkpoint['model'])
+            self.model.load_state_dict(state_dict)
         except RuntimeError as e:
             log.error(f"Error loading model: {e}")
             raise e
