@@ -36,7 +36,7 @@ packages = [
 pos = "pos.cli:cli"
 
 [tool.poetry.dependencies]
-python = ">=3.11,<3.15"
+python = ">=3.11.5,<3.15"
 torch = ">=2.10.0"
 tqdm = "^4.67.1"
 click = "^8.1.8"
