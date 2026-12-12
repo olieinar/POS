@@ -6,19 +6,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
       with:
         fetch-depth: 0
-        
+
     - name: Set up Python
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v5
       with:
-        python-version: '3.8'
-        
+        python-version: '3.12'
+
     - name: Install Poetry
-      run: |
-        curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/get-poetry.py | python -
-        echo "$HOME/.poetry/bin" >> $GITHUB_PATH
-        
-    - name: Install dependencies without updating the lock file
-      run: poetry lock --no-update
+      run: pip install poetry
+
+    - name: Check that the lock file matches pyproject.toml
+      run: poetry check --lock

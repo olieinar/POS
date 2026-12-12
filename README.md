@@ -2,7 +2,7 @@
 The goal of this project is to create a combined part-of-speech tagger and lemmatizer for Icelandic using the revised fine-grained tagging schema for Icelandic.
 For further information about the schema see [MIM-Gold on CLARIN-IS](https://repository.clarin.is/repository/xmlui/handle/20.500.12537/40) (the description pdf).
 
-This work is based on the ABLTagger (in [References](#references)) but with considerable model modifications and runs on Python 3.8, PyTorch 1.7.0+ and [transformers 4.1.1+](https://github.com/huggingface/transformers).
+This work is based on the ABLTagger (in [References](#references)) but with considerable model modifications and runs on Python 3.11+, PyTorch 2.10+ and [transformers 5.10+](https://github.com/huggingface/transformers).
 
 - [Versions](#versions)
 - [Installation](#installation)

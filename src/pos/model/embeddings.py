@@ -208,7 +208,7 @@ class TransformerEmbedding(interface.Encoder):
             "initial_token_masks": [],
         }
         for sentence in batch[BATCH_KEYS.TOKENS]:
-            encoded = self.tokenizer.encode_plus(  # type: ignore
+            encoded = self.tokenizer(  # type: ignore
                 text=" ".join(sentence),
                 padding="max_length",
                 max_length=self.max_length,

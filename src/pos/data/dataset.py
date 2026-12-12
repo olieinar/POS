@@ -38,7 +38,7 @@ def get_adjusted_lengths(
     max_sequence_length,
 ) -> Tuple[int, ...]:
     """Return adjusted lengths based on a tokenizer and model max length."""
-    encodings = [tokenizer.encode_plus(" ".join(sentence), return_offsets_mapping=True) for sentence in sentences]
+    encodings = [tokenizer(" ".join(sentence), return_offsets_mapping=True) for sentence in sentences]
     # Create end-token masks: [CLS] Hauk ur er [SEP] -> [dropped, 0, 1, 1, dropped]
     # By getting  initial token masks and shifting them:
     # [CLS] Hauk ur er [SEP] -> [0, 1, 0, 1, 0] ->
